@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,10 +35,10 @@ header .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:
 </style>
 <header><div class="wrap">
   <div class="logo"><i aria-hidden="true"></i>PacketFlow</div>
-  <span class="tag">Routeur de paquets · priorité aux urgences</span>
+  <span class="tag">Packet router · urgent packets first</span>
   <div class="act">
-    <button class="ghost" id="demo">Charger un exemple</button>
-    <button class="ghost" id="reset">Réinitialiser</button>
+    <button class="ghost" id="demo">Load example</button>
+    <button class="ghost" id="reset">Reset</button>
   </div>
 </div></header>
 
@@ -78,23 +78,23 @@ header .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:
 <main class="wrap">
 <section class="hero">
   <form class="card f" id="form" novalidate>
-    <div><h2>Nouveau paquet</h2><p class="lead">Le paquet arrive au routeur et attend sa transmission.</p></div>
-    <div><label class="t" for="pid">Identifiant (ID)</label><input type="number" id="pid" min="0" inputmode="numeric" required></div>
-    <div><span class="t" style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Urgence</span>
-      <div class="seg" role="radiogroup" aria-label="Urgence">
+    <div><h2>New packet</h2><p class="lead">The packet arrives at the router and waits to be transmitted.</p></div>
+    <div><label class="t" for="pid">Packet ID</label><input type="number" id="pid" min="0" inputmode="numeric" required></div>
+    <div><span class="t" style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Priority</span>
+      <div class="seg" role="radiogroup" aria-label="Priority">
         <label><input type="radio" name="prio" value="0" checked><span class="dot"></span>Normal</label>
         <label class="u"><input type="radio" name="prio" value="1"><span class="dot"></span>Urgent</label>
       </div></div>
-    <div><label class="t" for="pdata">Données</label><input type="text" id="pdata" maxlength="40" placeholder="ex. Requête web, Appel d'urgence…"></div>
+    <div><label class="t" for="pdata">Data</label><input type="text" id="pdata" maxlength="40" placeholder="e.g. Web request, Emergency call…"></div>
     <p class="err" id="err" role="alert"></p>
-    <button class="primary" type="submit">Recevoir le paquet</button>
+    <button class="primary" type="submit">Receive packet</button>
   </form>
 
   <section class="tx" aria-live="polite">
-    <div class="k">Prochain paquet à transmettre</div>
+    <div class="k">Next packet to transmit</div>
     <div id="next"></div>
-    <p class="rule">Règle du routeur : la pile urgente passe toujours en premier, puis la file normale dans l'ordre d'arrivée.</p>
-    <button class="send" id="send">Transmettre le paquet →</button>
+    <p class="rule">Router rule: the urgent stack always goes first, then the normal queue in order of arrival.</p>
+    <button class="send" id="send">Transmit packet →</button>
   </section>
 </section>
 
@@ -124,11 +124,11 @@ header .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:
 </style>
 <section class="lanes">
   <div class="lane">
-    <header><h3>Pile urgente</h3><span class="sub">LIFO · dernier arrivé, premier parti</span><span class="cnt" id="sc">0</span></header>
+    <header><h3>Urgent stack</h3><span class="sub">LIFO · last in, first out</span><span class="cnt" id="sc">0</span></header>
     <div id="stack"></div>
   </div>
   <div class="lane">
-    <header><h3>File normale</h3><span class="sub">FIFO · premier arrivé, premier parti</span><span class="cnt" id="qc">0</span></header>
+    <header><h3>Normal queue</h3><span class="sub">FIFO · first in, first out</span><span class="cnt" id="qc">0</span></header>
     <div id="queue"></div>
   </div>
 </section>
@@ -153,13 +153,13 @@ header .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:
 </style>
 <section class="bottom">
   <div class="lane log">
-    <header><h3>Journal de transmission</h3><span class="sub">ordre de sortie du routeur</span></header>
+    <header><h3>Transmission log</h3><span class="sub">order in which packets left the router</span></header>
     <ol id="log"></ol>
   </div>
   <div class="stats">
-    <div class="st"><div class="v" id="s1">0</div><div class="l">paquets reçus</div></div>
-    <div class="st"><div class="v" id="s2">0</div><div class="l">paquets transmis</div></div>
-    <div class="st red"><div class="v" id="s3">0</div><div class="l">en attente dans le routeur</div></div>
+    <div class="st"><div class="v" id="s1">0</div><div class="l">packets received</div></div>
+    <div class="st"><div class="v" id="s2">0</div><div class="l">packets transmitted</div></div>
+    <div class="st red"><div class="v" id="s3">0</div><div class="l">waiting in the router</div></div>
   </div>
 </section>
 </main>
@@ -169,8 +169,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{padding-block:18px;display:flex;gap:8px 24px;flex-wrap:wrap}
 </style>
 <footer><div class="wrap">
-  <span>Moteur : le code C du projet (stack.c, queue.c, packet.c) compilé en WebAssembly.</span>
-  <span>Projet 1 · Skander &amp; Elyes · M1 AIDA</span>
+  <span>Engine: the project’s C code (stack.c, queue.c, packet.c) compiled to WebAssembly.</span>
+  <span>Project 1 · Skander &amp; Elyes · M1 AIDA</span>
 </div></footer>
 
 <script>
@@ -198,28 +198,28 @@ function readStack() { const n = C.api_stack_count(), r = []; for (let i = 0; i 
 function readQueue() { const n = C.api_queue_count(), r = []; for (let i = 0; i < n; i++) r.push({ id: C.api_queue_id(i), d: str(C.api_queue_data(i)) }); return r; }
 
 let received = 0, log = [], maxId = 0, fresh = null;
-const now = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-const card = (p, u, isNew) => `<div class="pk ${u ? "u" : "n"}"${isNew ? "" : ' style="animation:none"'}><span class="id">P${p.id}</span><span class="d">${esc(p.d || "(sans données)")}</span><span class="s">${u ? "urgent" : "normal"}</span></div>`;
+const now = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const card = (p, u, isNew) => `<div class="pk ${u ? "u" : "n"}"${isNew ? "" : ' style="animation:none"'}><span class="id">P${p.id}</span><span class="d">${esc(p.d || "(no data)")}</span><span class="s">${u ? "urgent" : "normal"}</span></div>`;
 
 function render(flash) {
   const st = readStack(), q = readQueue();
   $("sc").textContent = st.length; $("qc").textContent = q.length;
   $("stack").innerHTML = st.length
     ? `<div class="stack">${st.map((p, i) => (i === 0 ? `<div class="ptr">top ↓</div>` : "") + card(p, true, fresh === p.id)).join("")}</div>`
-    : `<div class="empty">Pile vide<br><code>top = NULL</code></div>`;
+    : `<div class="empty">Empty stack<br><code>top = NULL</code></div>`;
   $("queue").innerHTML = q.length
     ? `<div class="queue">${q.map((p, i) => `<div class="slot"><div class="ptr q">${i === 0 ? "front ↓" : ""}${i === q.length - 1 ? (i === 0 ? " · " : "") + "rear ↓" : ""}&nbsp;</div>${card(p, false, fresh === p.id)}</div>${i < q.length - 1 ? '<span class="arr">→</span>' : ""}`).join("")}</div>`
-    : `<div class="empty">File vide<br><code>front = rear = NULL</code></div>`;
+    : `<div class="empty">Empty queue<br><code>front = rear = NULL</code></div>`;
 
   const nx = st.length ? { ...st[0], u: true } : q.length ? { ...q[0], u: false } : null;
   $("next").innerHTML = nx
-    ? `<div class="big${flash ? " flash" : ""}"><span class="num">P${nx.id}</span><div class="meta"><b>${nx.u ? "Urgent · pile" : "Normal · file"}</b><div class="d">${esc(nx.d || "(sans données)")}</div></div></div>`
-    : `<div class="none${flash ? " flash" : ""}">Aucun paquet en attente</div>`;
+    ? `<div class="big${flash ? " flash" : ""}"><span class="num">P${nx.id}</span><div class="meta"><b>${nx.u ? "Urgent · stack" : "Normal · queue"}</b><div class="d">${esc(nx.d || "(no data)")}</div></div></div>`
+    : `<div class="none${flash ? " flash" : ""}">No packet waiting</div>`;
   $("send").disabled = !nx;
 
   $("log").innerHTML = log.length
-    ? log.slice().reverse().map(l => `<li><span class="o">#${l.n}</span><span class="i">P${l.id}</span><span class="dd">${esc(l.d || "(sans données)")}</span><span class="badge ${l.u ? "u" : "n"}">${l.u ? "urgent" : "normal"}</span></li>`).join("")
-    : `<li style="display:block;color:var(--mute)">Aucune transmission pour le moment.</li>`;
+    ? log.slice().reverse().map(l => `<li><span class="o">#${l.n}</span><span class="i">P${l.id}</span><span class="dd">${esc(l.d || "(no data)")}</span><span class="badge ${l.u ? "u" : "n"}">${l.u ? "urgent" : "normal"}</span></li>`).join("")
+    : `<li style="display:block;color:var(--mute)">No transmissions yet.</li>`;
   $("s1").textContent = received; $("s2").textContent = log.length; $("s3").textContent = st.length + q.length;
   $("pid").value = maxId + 1;
   fresh = null;
@@ -234,8 +234,8 @@ function waitingIds() { return new Set([...readStack(), ...readQueue()].map(p =>
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("pid").value.trim(), id = Number(v);
-  if (v === "" || !Number.isInteger(id) || id < 0) { $("err").textContent = "Entrez un identifiant entier positif."; $("pid").focus(); return; }
-  if (waitingIds().has(id)) { $("err").textContent = `Le paquet P${id} est déjà dans le routeur.`; $("pid").focus(); return; }
+  if (v === "" || !Number.isInteger(id) || id < 0) { $("err").textContent = "Enter a positive whole number as the ID."; $("pid").focus(); return; }
+  if (waitingIds().has(id)) { $("err").textContent = `Packet P${id} is already in the router.`; $("pid").focus(); return; }
   $("err").textContent = "";
   const u = document.querySelector('input[name=prio]:checked').value === "1";
   receive(id, u, $("pdata").value.trim());
@@ -251,7 +251,7 @@ $("send").addEventListener("click", () => {
 $("reset").addEventListener("click", () => { C.api_reset(); received = 0; log = []; maxId = 0; $("err").textContent = ""; render(true); });
 $("demo").addEventListener("click", () => {
   C.api_reset(); received = 0; log = []; maxId = 0;
-  [[1, false, "Requête web"], [2, false, "E-mail"], [3, true, "Alerte réseau"], [4, false, "Téléchargement"], [5, true, "Appel d'urgence"]].forEach(p => receive(...p));
+  [[1, false, "Web request"], [2, false, "Email"], [3, true, "Network alert"], [4, false, "File download"], [5, true, "Emergency call"]].forEach(p => receive(...p));
   fresh = null; render(true);
 });
 
