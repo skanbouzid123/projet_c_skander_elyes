@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PacketFlow</title>
+<meta name="claude:search" content="PacketFlow is a web app that simulates a network router. You enter a packet ID, choose normal or urgent and type its data, then transmit packets and watch urgent ones leave first from a stack while normal ones wait in a queue. It looks like a clean product dashboard with a bold vermilion transmit panel, a vertical stack, a horizontal queue and a transmission log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#0b0b0b,#f4efec);--mute:light-dark(#5c5f63,#a89f9a);--line:light-dark(#e4e4e1,#2e2522);--panel:light-dark(#f4f4f1,#1c1513);--red:#ff4a1c;--redink:light-dark(#d93a10,#ff6a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;line-height:1.05;margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:wrap;padding-block:10px}
+.logo{display:flex;align-items:center;gap:10px;font:800 28px "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--red);display:grid;place-items:center}
+.logo i::before{content:"";width:14px;height:14px;border:3px solid #fff;border-radius:3px;transform:rotate(45deg)}
+.tag{color:var(--mute);font-size:15px}
+.act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.ghost:hover{border-color:var(--ink)}
+</style>
+<header><div class="wrap">
+  <div class="logo"><i aria-hidden="true"></i>PacketFlow</div>
+  <span class="tag">Routeur de paquets · priorité aux urgences</span>
+  <div class="act">
+    <button class="ghost" id="demo">Charger un exemple</button>
+    <button class="ghost" id="reset">Réinitialiser</button>
+  </div>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;padding-block:28px 20px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:18px;padding:24px}
+.card h2{font-size:34px;margin-bottom:4px}
+.card .lead{color:var(--mute);margin:0 0 18px}
+.f{display:grid;gap:16px}
+.f label.t{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.f input[type=text],.f input[type=number]{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.f input:focus{border-color:var(--ink);outline:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px}
+.seg label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:8px;cursor:pointer;font-weight:600}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label.u:has(input:checked){background:var(--red);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+.err{color:var(--redink);font-size:14px;min-height:20px;margin:-6px 0 0}
+.primary{min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.primary:hover{opacity:.9}
+.tx{background:var(--red);color:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.tx .k{font-weight:600;opacity:.85;font-size:15px}
+.tx .big{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.tx .num{font:800 clamp(80px,14vw,150px)/.85 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em}
+.tx .meta{padding-bottom:10px}
+.tx .meta b{display:inline-block;background:#fff;color:var(--red);border-radius:999px;padding:3px 12px;font-size:14px;margin-bottom:8px}
+.tx .meta .d{font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.tx .none{font:800 44px/1.05 "Sofia Sans Condensed",sans-serif;opacity:.95}
+.tx .send{margin-top:auto;min-height:60px;border:0;border-radius:14px;background:#120d0b;color:#fff;font-weight:700;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.tx .send:disabled{opacity:.5;cursor:default}
+.tx .rule{font-size:14px;opacity:.9;margin:0}
+.flash{animation:fl .5s ease}
+@keyframes fl{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+</style>
+<main class="wrap">
+<section class="hero">
+  <form class="card f" id="form" novalidate>
+    <div><h2>Nouveau paquet</h2><p class="lead">Le paquet arrive au routeur et attend sa transmission.</p></div>
+    <div><label class="t" for="pid">Identifiant (ID)</label><input type="number" id="pid" min="0" inputmode="numeric" required></div>
+    <div><span class="t" style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Urgence</span>
+      <div class="seg" role="radiogroup" aria-label="Urgence">
+        <label><input type="radio" name="prio" value="0" checked><span class="dot"></span>Normal</label>
+        <label class="u"><input type="radio" name="prio" value="1"><span class="dot"></span>Urgent</label>
+      </div></div>
+    <div><label class="t" for="pdata">Données</label><input type="text" id="pdata" maxlength="40" placeholder="ex. Requête web, Appel d'urgence…"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="primary" type="submit">Recevoir le paquet</button>
+  </form>
+
+  <section class="tx" aria-live="polite">
+    <div class="k">Prochain paquet à transmettre</div>
+    <div id="next"></div>
+    <p class="rule">Règle du routeur : la pile urgente passe toujours en premier, puis la file normale dans l'ordre d'arrivée.</p>
+    <button class="send" id="send">Transmettre le paquet →</button>
+  </section>
+</section>
+
+<style>
+.lanes{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px;padding-bottom:20px}
+@media(max-width:860px){.lanes{grid-template-columns:minmax(0,1fr)}}
+.lane{border:1px solid var(--line);border-radius:18px;padding:22px}
+.lane header{border:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.lane h3{font-size:28px}
+.lane .sub{color:var(--mute);font-size:14px}
+.cnt{margin-left:auto;font-weight:700;font-size:14px;border-radius:999px;padding:2px 10px;background:var(--panel)}
+.pk{border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;animation:in .35s ease}
+.pk .id{font:800 30px/1 "Sofia Sans Condensed",sans-serif;grid-row:span 2}
+.pk .d{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .s{font-size:12px;opacity:.75}
+.pk.u{background:var(--red);color:#fff}
+.pk.n{background:var(--ink);color:var(--bg)}
+@keyframes in{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.stack{display:grid;gap:8px}
+.ptr{font:700 12px "JetBrains Mono",monospace;color:var(--redink);display:flex;align-items:center;gap:6px}
+.ptr.q{color:var(--mute)}
+.queue{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;align-items:stretch}
+.queue .slot{flex:0 0 210px;display:grid;gap:6px}
+.queue .arr{flex:none;align-self:center;color:var(--mute);font-weight:700;margin-top:18px}
+.empty{color:var(--mute);border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center}
+.empty code{font-family:"JetBrains Mono",monospace;font-size:13px}
+</style>
+<section class="lanes">
+  <div class="lane">
+    <header><h3>Pile urgente</h3><span class="sub">LIFO · dernier arrivé, premier parti</span><span class="cnt" id="sc">0</span></header>
+    <div id="stack"></div>
+  </div>
+  <div class="lane">
+    <header><h3>File normale</h3><span class="sub">FIFO · premier arrivé, premier parti</span><span class="cnt" id="qc">0</span></header>
+    <div id="queue"></div>
+  </div>
+</section>
+
+<style>
+.bottom{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:20px;padding-bottom:28px}
+@media(max-width:860px){.bottom{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.st{padding:14px}.st .v{font-size:40px}}
+.log{align-self:start}
+.log ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:330px;overflow:auto}
+.log li{display:grid;grid-template-columns:44px 70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel)}
+.log .o{font:800 22px "Sofia Sans Condensed",sans-serif;color:var(--mute)}
+.log .i{font:800 22px "Sofia Sans Condensed",sans-serif}
+.log .dd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.badge.u{background:var(--red);color:#fff}.badge.n{background:var(--ink);color:var(--bg)}
+.log .tm{grid-column:4;font-size:12px;color:var(--mute)}
+.stats{display:grid;gap:12px;align-content:start}
+.st{border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.st .v{font:800 56px/1 "Sofia Sans Condensed",sans-serif}
+.st .l{color:var(--mute);font-size:14px}
+.st.red .v{color:var(--redink)}
+</style>
+<section class="bottom">
+  <div class="lane log">
+    <header><h3>Journal de transmission</h3><span class="sub">ordre de sortie du routeur</span></header>
+    <ol id="log"></ol>
+  </div>
+  <div class="stats">
+    <div class="st"><div class="v" id="s1">0</div><div class="l">paquets reçus</div></div>
+    <div class="st"><div class="v" id="s2">0</div><div class="l">paquets transmis</div></div>
+    <div class="st red"><div class="v" id="s3">0</div><div class="l">en attente dans le routeur</div></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:18px;display:flex;gap:8px 24px;flex-wrap:wrap}
+</style>
+<footer><div class="wrap">
+  <span>Moteur : le code C du projet (stack.c, queue.c, packet.c) compilé en WebAssembly.</span>
+  <span>Projet 1 · Skander &amp; Elyes · M1 AIDA</span>
+</div></footer>
+
+<script>
+{
+const B64 = "AGFzbQEAAAABQAtgA39/fwF/YAN/fn8BfmABfwF/YAJ/fwF/YAR/fn9/AX9gBH9/f38Bf2ABfwBgAABgA39/fwBgAAF/YAJ/fwACsAEFFndhc2lfc25hcHNob3RfcHJldmlldzEIZmRfY2xvc2UAAhZ3YXNpX3NuYXBzaG90X3ByZXZpZXcxDWZkX2Zkc3RhdF9nZXQAAxZ3YXNpX3NuYXBzaG90X3ByZXZpZXcxB2ZkX3NlZWsABBZ3YXNpX3NuYXBzaG90X3ByZXZpZXcxCGZkX3dyaXRlAAUWd2FzaV9zbmFwc2hvdF9wcmV2aWV3MQlwcm9jX2V4aXQABgM5OAcHAwAAAgMIAgYCCQcHCgkJCQkJAgICAgIDBAUGAAACAAEBCQcCBQMDAgYHBgkCCgoGCQIKCgYCBAUBcAEFBQUEAQCBAgYJAX8BQYCAgAgLB9gBDwZtZW1vcnkCAAtfaW5pdGlhbGl6ZQAGB2FwaV9idWYAEAhhcGlfaW5pdAARCWFwaV9yZXNldAASC2FwaV9yZWNlaXZlABMMYXBpX3RyYW5zbWl0ABQLYXBpX2xhc3RfaWQAFQ1hcGlfbGFzdF9kYXRhABYPYXBpX3N0YWNrX2NvdW50ABcPYXBpX3F1ZXVlX2NvdW50ABgMYXBpX3N0YWNrX2lkABkOYXBpX3N0YWNrX2RhdGEAGgxhcGlfcXVldWVfaWQAGw5hcGlfcXVldWVfZGF0YQAcCQoBAEEBCwQjHSUnCpwhOAIACyMAAkBBACgCkIGAiABFDQAAC0EAQQE2ApCBgIgAEIWAgIAACzIBAX9BACECA38CQAJAIAEgAkYNACAAIAJqLQAADQEgAiEBCyABDwsgAkEBaiECDAALC3cBAn8CQCACIAEgAhCHgICAACIDIAIgA0kbIgRFDQBBACEDA0AgACADaiABIANqLQAAOgAAIANBAWoiAyAESQ0ACwsgAiAEayEDIAAgBGoiASEEAkADQCADRQ0BIARBADoAACADQX9qIQMgBEEBaiEEDAALCyABCxEAIAAgASACEIiAgIAAGiAACzoBAX8CQCAAQRBqQQQQi4CAgAAiAUUNACABIACtQgWGQgSENwMIIAFBEGoPC0EAQTA2ApSBgIgAQQAL6AEBA39BACECAkBBfyAAQQRqIgMgAyAASRsiAEEBIAF0IgEgACABSxsiAUF/amciAEUNAAJAAkBBICAAayIAQf//A3FBfWoiA0ENTw0AQgEgAK1C//8Dg4anIQQgA0ECdCIAKALMgYCIACIBRQ0BIABBzIGAiABqIAQgAWpBfGooAgA2AgAgAQ8LIAFBg4AEakEQdhCNgICAACECDAELIABBmIGAiABqIQECQCAAKAKYgYCIACIAQf//A3ENAEEBEI2AgIAAIgBFDQEgASAAIARqNgIAIAAPCyABIAAgBGo2AgAgAA8LIAILpgEBAX8CQEEgIAFBBGoiAUEBIAJ0IgIgASACSxsiAkF/amdrIgFB//8DcUF9aiIDQQ1PDQAgAEIBIAGshqdqQXxqIANBAnQiAigCzIGAiAA2AgAgAiAANgLMgYCIAA8LIABCAUEgIAJBg4AEakEQdkF/amdrIgKtQv//A4OGp0EQdGpBfGogAkH//wNxQQJ0IgIoAoCCgIgANgIAIAIgADYCgIKAiAALZAECf0IBQSAgAEF/amdrIgCtQv//A4OGpyEBAkAgAEH//wNxQQJ0IgIoAoCCgIgAIgBFDQAgAkGAgoCIAGogAUEQdCAAakF8aigCADYCACAADwtBACABQAAiAEEQdCAAQX9GGws0AgF+An8CQCAARQ0AIABBASAAQXhqKQMAIgGnIgJ0IgNrIAMgAUIFiKdqIAIQjICAgAALCyEAAkAgABCAgICAACIADQBBAA8LQQAgADYClIGAiABBfwsIAEHQgoCIAAsgAEEAELKAgIAANgKEg4CIAEEAELeAgIAANgKIg4CIAAs+AEEAKAKEg4CIABC2gICAAEEAKAKIg4CIABC7gICAAEEAELKAgIAANgKEg4CIAEEAELeAgIAANgKIg4CIAAuyAQEBfyOAgICAAEHAAWsiAiSAgICAACACIAA2AoQBIAIgATYCiAEgAkGMAWpB0IKAiABBMRCJgICAABogAkEAOgC9AQJAAkAgAUEBRw0AQQAoAoSDgIgAIQEgAkEMaiACQYQBakE8/AoAACABIAJBDGoQtICAgAAMAQtBACgCiIOAiAAhASACQcgAaiACQYQBakE8/AoAACABIAJByABqELmAgIAACyACQcABaiSAgICAAAukAQECfyOAgICAAEHAAGsiACSAgICAAEEAIQECQAJAQQAoAoSDgIgAELOAgIAADQAgAEEEakEAKAKEg4CIABC1gICAAEGMg4CIACAAQQRqQTz8CgAAQQEhAQwBC0EAKAKIg4CIABC4gICAAA0AIABBBGpBACgCiIOAiAAQuoCAgABBjIOAiAAgAEEEakE8/AoAAEECIQELIABBwABqJICAgIAAIAELCwBBACgCjIOAiAALCABBlIOAiAALNQECf0EAIQACQEEAKAKEg4CIACgCACIBRQ0AQQAhAANAIABBAWohACABKAI8IgENAAsLIAALNQECf0EAIQACQEEAKAKIg4CIACgCACIBRQ0AQQAhAANAIABBAWohACABKAI8IgENAAsLIAALPgEBf0EAKAKEg4CIACgCACEBAkAgAEEBSA0AIABBAWohAANAIAEoAjwhASAAQX9qIgBBAUsNAAsLIAEoAgALPgEBf0EAKAKEg4CIACgCACEBAkAgAEEBSA0AIABBAWohAANAIAEoAjwhASAAQX9qIgBBAUsNAAsLIAFBCGoLPgEBf0EAKAKIg4CIACgCACEBAkAgAEEBSA0AIABBAWohAANAIAEoAjwhASAAQX9qIgBBAUsNAAsLIAEoAgALPgEBf0EAKAKIg4CIACgCACEBAkAgAEEBSA0AIABBAWohAANAIAEoAjwhASAAQX9qIgBBAUsNAAsLIAFBCGoLDQAgACgCOBCPgICAAAsRACAAIAEQgYCAgABB//8DcQsVACAAIAEgAiADEIKAgIAAQf//A3ELFQAgACABIAIgAxCDgICAAEH//wNxCwsAIAAQhICAgAAAC3EBAn8jgICAgABBEGsiAySAgICAAEF/IQQCQAJAIAJBf0oNAEEAQRw2ApSBgIgADAELAkAgACABIAIgA0EMahCggICAACICRQ0AQQAgAjYClIGAiABBfyEEDAELIAMoAgwhBAsgA0EQaiSAgICAACAEC70CAQd/I4CAgIAAQRBrIgMkgICAgAAgAyACNgIMIAMgATYCCCADIAAoAhgiATYCACADIAAoAhQgAWsiBDYCBEECIQUCQAJAIAAoAjggA0ECEKKAgIAAIgEgBCACaiIGRg0AIAMhBANAAkAgAUF/Sg0AQQAhASAAQQA2AhggAEIANwMQIAAgACgCAEEgcjYCACAFQQJGDQMgAiAEKAIEayEBDAMLIARBCEEAIAEgBCgCBCIHSyIIG2oiCSAJKAIAIAEgB0EAIAgbayIHajYCACAEQQxBBCAIG2oiBCAEKAIAIAdrNgIAIAkhBCAGIAFrIgYgACgCOCAJIAUgCGsiBRCigICAACIBRw0ACwsgACAAKAIoIgE2AhggACABNgIUIAAgASAAKAIsajYCECACIQELIANBEGokgICAgAAgAQtmAQJ/I4CAgIAAQSBrIgEkgICAgAACQAJAIAAgAUEIahCegICAACIADQBBOyEAIAEtAAhBAkcNACABLQAQQSRxDQBBASECDAELQQAhAkEAIAA2ApSBgIgACyABQSBqJICAgIAAIAILOwAgAEGBgICAADYCIAJAIAAtAABBwABxDQAgACgCOBCkgICAAA0AIABBfzYCQAsgACABIAIQo4CAgAALZAEBfyOAgICAAEEQayIDJICAgIAAAkACQCAAIAEgAkH/AXEgA0EIahCfgICAACICRQ0AQQBBxgAgAiACQcwARhs2ApSBgIgAQn8hAQwBCyADKQMIIQELIANBEGokgICAgAAgAQsRACAAKAI4IAEgAhCmgICAAAsIAEHYi4CIAAujAwEDfwJAEKiAgIAAKAIAIgBFDQADQAJAIAAoAhQgACgCGEYNACAAQQBBACAAKAIgEYCAgIAAgICAgAAaCwJAIAAoAgQiASAAKAIIIgJGDQAgACABIAJrrEEBIAAoAiQRgYCAgACAgICAABoLIAAoAjQiAA0ACwsCQEEAKALci4CIACIARQ0AAkAgACgCFCAAKAIYRg0AIABBAEEAIAAoAiARgICAgACAgICAABoLIAAoAgQiASAAKAIIIgJGDQAgACABIAJrrEEBIAAoAiQRgYCAgACAgICAABoLAkBBACgCiIGAiAAiAEUNAAJAIAAoAhQgACgCGEYNACAAQQBBACAAKAIgEYCAgIAAgICAgAAaCyAAKAIEIgEgACgCCCICRg0AIAAgASACa6xBASAAKAIkEYGAgIAAgICAgAAaCwJAQQAoAtyLgIgAIgBFDQACQCAAKAIUIAAoAhhGDQAgAEEAQQAgACgCIBGAgICAAICAgIAAGgsgACgCBCIBIAAoAggiAkYNACAAIAEgAmusQQEgACgCJBGBgICAAICAgIAAGgsLXAEBfyAAIAAoAjwiAUF/aiABcjYCPAJAIAAoAgAiAUEIcUUNACAAIAFBIHI2AgBBfw8LIABCADcCBCAAIAAoAigiATYCGCAAIAE2AhQgACABIAAoAixqNgIQQQALrQIBBX8gAiABbCEEAkACQCADKAIQIgUNAEEAIQYgAxCqgICAAA0BIAMoAhAhBQsCQCAEIAUgAygCFCIHa00NACADIAAgBCADKAIgEYCAgIAAgICAgAAhBgwBC0EAIQgCQAJAIAQNACAEIQUMAQtBACEFAkAgAygCQEEATg0AIAQhBQwBCyAAIARqIQYCQANAIAYgBWpBf2otAABBCkYNASAEIAVBf2oiBWoNAAtBACEIIAQhBQwBCyADIAAgBCAFaiIIIAMoAiARgICAgACAgICAACIGIAhJDQEgCCAAaiEAQQAgBWshBSADKAIUIQcLAkAgBUUNACAHIAAgBfwKAAALIAMgAygCFCAFajYCFCAIIAVqIQYLAkAgBiAERw0AIAJBACABGw8LIAYgAW4LJAEBfyAAELyAgIAAIQJBf0EAIAIgAEEBIAIgARCrgICAAEcbC7MBAQN/I4CAgIAAQRBrIgIkgICAgAAgAiABOgAPAkACQCAAKAIQIgMNAAJAIAAQqoCAgABFDQBBfyEDDAILIAAoAhAhAwsCQCAAKAIUIgQgA0YNACAAKAJAIAFB/wFxIgNGDQAgACAEQQFqNgIUIAQgAToAAAwBCwJAIAAgAkEPakEBIAAoAiARgICAgACAgICAAEEBRg0AQX8hAwwBCyACLQAPIQMLIAJBEGokgICAgAAgAwtsAAJAIABBmICAiAAQrICAgABBAE4NAEF/DwsCQEEAKALYgICIAEEKRg0AQQAoAqyAgIgAIgBBACgCqICAiABGDQBBACAAQQFqNgKsgICIACAAQQo6AABBAA8LQZiAgIgAQQoQrYCAgABBH3ULCwAgABChgICAAAALAgALFwAQsICAgAAQqYCAgAAgABCvgICAAAALMgEBfwJAQQQQioCAgAAiAA0AQYCAgIgAEK6AgIAAGkEBELGAgIAAAAsgAEEANgIAIAALCAAgACgCAEULRQEBfwJAQcAAEIqAgIAAIgINAEGAgICIABCugICAABpBARCxgICAAAALIAIgAUE8/AoAACACIAAoAgA2AjwgACACNgIACyUBAX8gACABKAIAIgJBPPwKAAAgASACKAI8NgIAIAIQjoCAgAALMAEBfwJAA0AgACgCACIBRQ0BIAAgASgCPDYCACABEI6AgIAADAALCyAAEI6AgIAACzIBAX8CQEEIEIqAgIAAIgANAEGAgICIABCugICAABpBARCxgICAAAALIABCADcCACAACwgAIAAoAgBFC2cBAX8CQEHAABCKgICAACICRQ0AIAIgAUE8/AoAACACQQA2AjwCQCAAKAIADQAgACACNgIEIAAgAjYCAA8LIAAoAgQgAjYCPCAAIAI2AgQPC0GAgICIABCugICAABpBARCxgICAAAALNQEBfyAAIAEoAgAiAkE8/AoAACABIAIoAjwiADYCAAJAIAANACABQQA2AgQLIAIQjoCAgAALRwECfwJAIAAoAgAiAUUNAANAIAAgASgCPCICNgIAAkAgAg0AIABBADYCBAsgARCOgICAACAAKAIAIgENAAsLIAAQjoCAgAALJwEDf0EAIQEDQCAAIAFqIQIgAUEBaiIDIQEgAi0AAA0ACyADQX9qCwudAQIAQYCAgAgLGE1lbW9yeSBhbGxvY2F0aW9uIGVycm9yAABBmICACAt0BQAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAADAAAABAAAANgBAAEABAAAAAAAAAAAAAABAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAE=";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+let mem;
+const noop = () => 0;
+const wasi = { fd_close: noop, fd_fdstat_get: noop, fd_seek: noop, proc_exit: noop,
+  fd_write(fd, iovs, n, nw) { new DataView(mem.buffer).setUint32(nw, 0, true); return 0; } };
+const inst = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(B64), c => c.charCodeAt(0))), { wasi_snapshot_preview1: wasi });
+const C = inst.exports; mem = C.memory;
+C._initialize(); C.api_init();
+
+const str = p => { const u = new Uint8Array(mem.buffer, p); let e = 0; while (u[e]) e++; return dec.decode(u.subarray(0, e)); };
+function setBuf(s) {
+  let b = enc.encode(s);
+  while (b.length > 49) { s = s.slice(0, -1); b = enc.encode(s); }
+  const u = new Uint8Array(mem.buffer, C.api_buf(), 50); u.fill(0); u.set(b);
+}
+function readStack() { const n = C.api_stack_count(), r = []; for (let i = 0; i < n; i++) r.push({ id: C.api_stack_id(i), d: str(C.api_stack_data(i)) }); return r; }
+function readQueue() { const n = C.api_queue_count(), r = []; for (let i = 0; i < n; i++) r.push({ id: C.api_queue_id(i), d: str(C.api_queue_data(i)) }); return r; }
+
+let received = 0, log = [], maxId = 0, fresh = null;
+const now = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const card = (p, u, isNew) => `<div class="pk ${u ? "u" : "n"}"${isNew ? "" : ' style="animation:none"'}><span class="id">P${p.id}</span><span class="d">${esc(p.d || "(sans données)")}</span><span class="s">${u ? "urgent" : "normal"}</span></div>`;
+
+function render(flash) {
+  const st = readStack(), q = readQueue();
+  $("sc").textContent = st.length; $("qc").textContent = q.length;
+  $("stack").innerHTML = st.length
+    ? `<div class="stack">${st.map((p, i) => (i === 0 ? `<div class="ptr">top ↓</div>` : "") + card(p, true, fresh === p.id)).join("")}</div>`
+    : `<div class="empty">Pile vide<br><code>top = NULL</code></div>`;
+  $("queue").innerHTML = q.length
+    ? `<div class="queue">${q.map((p, i) => `<div class="slot"><div class="ptr q">${i === 0 ? "front ↓" : ""}${i === q.length - 1 ? (i === 0 ? " · " : "") + "rear ↓" : ""}&nbsp;</div>${card(p, false, fresh === p.id)}</div>${i < q.length - 1 ? '<span class="arr">→</span>' : ""}`).join("")}</div>`
+    : `<div class="empty">File vide<br><code>front = rear = NULL</code></div>`;
+
+  const nx = st.length ? { ...st[0], u: true } : q.length ? { ...q[0], u: false } : null;
+  $("next").innerHTML = nx
+    ? `<div class="big${flash ? " flash" : ""}"><span class="num">P${nx.id}</span><div class="meta"><b>${nx.u ? "Urgent · pile" : "Normal · file"}</b><div class="d">${esc(nx.d || "(sans données)")}</div></div></div>`
+    : `<div class="none${flash ? " flash" : ""}">Aucun paquet en attente</div>`;
+  $("send").disabled = !nx;
+
+  $("log").innerHTML = log.length
+    ? log.slice().reverse().map(l => `<li><span class="o">#${l.n}</span><span class="i">P${l.id}</span><span class="dd">${esc(l.d || "(sans données)")}</span><span class="badge ${l.u ? "u" : "n"}">${l.u ? "urgent" : "normal"}</span></li>`).join("")
+    : `<li style="display:block;color:var(--mute)">Aucune transmission pour le moment.</li>`;
+  $("s1").textContent = received; $("s2").textContent = log.length; $("s3").textContent = st.length + q.length;
+  $("pid").value = maxId + 1;
+  fresh = null;
+}
+
+function receive(id, u, d) {
+  setBuf(d); C.api_receive(id, u ? 1 : 0);
+  received++; maxId = Math.max(maxId, id); fresh = id;
+}
+function waitingIds() { return new Set([...readStack(), ...readQueue()].map(p => p.id)); }
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("pid").value.trim(), id = Number(v);
+  if (v === "" || !Number.isInteger(id) || id < 0) { $("err").textContent = "Entrez un identifiant entier positif."; $("pid").focus(); return; }
+  if (waitingIds().has(id)) { $("err").textContent = `Le paquet P${id} est déjà dans le routeur.`; $("pid").focus(); return; }
+  $("err").textContent = "";
+  const u = document.querySelector('input[name=prio]:checked').value === "1";
+  receive(id, u, $("pdata").value.trim());
+  $("pdata").value = ""; render(true); $("pdata").focus();
+});
+
+$("send").addEventListener("click", () => {
+  const r = C.api_transmit();
+  if (r) log.push({ n: log.length + 1, id: C.api_last_id(), d: str(C.api_last_data()), u: r === 1, t: now() });
+  render(true);
+});
+
+$("reset").addEventListener("click", () => { C.api_reset(); received = 0; log = []; maxId = 0; $("err").textContent = ""; render(true); });
+$("demo").addEventListener("click", () => {
+  C.api_reset(); received = 0; log = []; maxId = 0;
+  [[1, false, "Requête web"], [2, false, "E-mail"], [3, true, "Alerte réseau"], [4, false, "Téléchargement"], [5, true, "Appel d'urgence"]].forEach(p => receive(...p));
+  fresh = null; render(true);
+});
+
+render(false);
+}
+</script>
+</body>
+</html>
