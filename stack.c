@@ -31,8 +31,7 @@ void push(Stack *s, Packet x)
     s->top = node;
 }
 
-/* removes the top node and returns its packet.
-   must not be called on an empty stack (check with isEmptyStack first) */
+/* remove the top node (the stack must not be empty) */
 Packet pop(Stack *s)
 {
     StackNode *old = s->top;

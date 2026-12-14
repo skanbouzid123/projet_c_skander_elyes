@@ -39,15 +39,14 @@ void enqueue(Queue *q, Packet x)
     }
 }
 
-/* remove from the front.
-   must not be called on an empty queue (check with isEmptyQueue first) */
+/* remove from the front (the queue must not be empty) */
 Packet dequeue(Queue *q)
 {
     QueueNode *old = q->front;
     Packet p = old->packet;
 
     q->front = old->next;
-    /* if we removed the last element, rear must also become NULL */
+    /* queue now empty: rear must be NULL too */
     if (q->front == NULL)
         q->rear = NULL;
 
