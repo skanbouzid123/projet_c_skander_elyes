@@ -1,5 +1,7 @@
 # Project 1 - Packet Queue Management in a Network
 
+Skander, Elyes & Aziz - M1 AIDA
+
 Simulation of a router in C. Urgent packets are stored in a stack (LIFO),
 normal packets in a queue (FIFO). When the router transmits, it always takes
 an urgent packet first, and only uses the normal queue when the stack is empty.
