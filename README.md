@@ -11,7 +11,39 @@ make
 ./router
 ```
 
-(or without make: `gcc -Wall -o router main.c packet.c stack.c queue.c router.c`)
+(or without make: `gcc -Wall -o router main.c packet.c stack.c queue.c router.c screen.c`)
+
+On Windows (MinGW / Code::Blocks / Dev-C++ compiler), in a terminal opened in the project folder:
+
+```
+gcc -Wall -o router.exe main.c packet.c stack.c queue.c router.c screen.c
+router.exe
+```
+
+## Interface
+
+After every action the screen is cleared and the router is drawn again, so we
+can see the stack and the queue change. Option 4 loads the packets of our
+priority test (P1 to P5) to start a demo quickly.
+
+```
+================ ROUTER ================
+
+ URGENT STACK (LIFO)
+          +--------+
+   top -> | P5     |
+          +--------+
+          | P3     |
+          +--------+
+
+ NORMAL QUEUE (FIFO)
+            +--------+   +--------+   +--------+
+ front ->   | P1     |-->| P2     |-->| P4     | <- rear
+            +--------+   +--------+   +--------+
+
+ Next packet to transmit: P5 (urgent stack)
+========================================
+```
 
 ## Files
 
@@ -20,7 +52,8 @@ make
 | `packet.h / packet.c` | `Packet` structure and `displayPacket` |
 | `stack.h / stack.c` | linked stack: `createStack`, `isEmptyStack`, `push`, `pop`, `topStack` |
 | `queue.h / queue.c` | linked queue: `createQueue`, `isEmptyQueue`, `enqueue`, `dequeue`, `frontQueue` |
-| `router.h / router.c` | receive / transmit / display, and the menu (`simulateRouting`) |
+| `router.h / router.c` | receive / transmit / display, demo packets, and the menu (`simulateRouting`) |
+| `screen.h / screen.c` | draws the stack and the queue after each action (`drawRouter`, `clearScreen`) |
 | `main.c` | creates the two structures, runs the menu, frees memory |
 
 ## Data structures
